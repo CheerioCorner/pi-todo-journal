@@ -11,7 +11,7 @@ tags: [tools, commands, lifecycle, pi-extension]
 
 # Tools & Commands
 
-> 日曆日期統一使用 `Asia/Taipei`；ISO timestamp 仍以 UTC 保存，方便跨時區排序。
+> 日曆日期與 ISO timestamp 使用系統本地時間；不使用 UTC。
 
 ## Lifecycle Hooks
 

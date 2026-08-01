@@ -73,7 +73,7 @@ Todo store 只接受精確 task title，且只處理尚未完成的 task。完�
 
 `defaultConfig()` 提供相對於 workspace 的路徑；`resolveConfigPaths()` 將它們轉成絕對路徑。未來應加入全域/專案設定檔，但核心不得寫死 `C:/Cheerio/Obsidian`。
 
-所有檔名中的日曆日期（Journal、done archive、完成日期）使用 `Asia/Taipei`，不可使用 `Date#toISOString().slice(0, 10)`，因為那會以 UTC 日期造成臺北跨日錯誤。
+所有檔名中的日曆日期（Journal、done archive、完成日期）與 ISO timestamp 使用系統本地時間；不使用 UTC，避免跨日錯誤。
 
 ## 已知限制
 

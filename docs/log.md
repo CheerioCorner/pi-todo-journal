@@ -25,7 +25,7 @@ tags: [log, history, changes]
 
 ### Date and Time
 
-- **Fix**：發現工作紀錄誤以 UTC 日期標記，改以 `Asia/Taipei` 作為所有日曆日期的唯一時區。
+- **Fix**：發現工作紀錄誤以 UTC 日期標記，改以系統本地時間作為所有日曆日期與 timestamp 的時區。
 - **Tests**：新增 `date.test.ts`，覆蓋 UTC 與臺北跨日邊界。
 
 ## 2026-08-01
