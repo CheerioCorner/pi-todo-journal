@@ -102,8 +102,22 @@
 
 Phase 2 將改善 confirm UI、task start/pause/note、session 摘要與 pending recovery 提示；新 session 可以透過同一個 workspace 的 checkpoint 和 current Todo 繼續工作。
 
+## GitHub Repository
+
+- **Repo**: https://github.com/CheerioCorner/pi-todo-journal
+- **Visibility**: Public
+- **Branch protection**: 需要 PR 才能 merge（與 pi-plannotator-auto 一致）
+- **Settings**:
+  - `delete_branch_on_merge: true`
+  - `has_issues: true`
+  - `has_projects: true`
+  - `has_wiki: true`
+  - `secret_scanning: enabled`
+  - `push_protection: enabled`
+
 ## 變更紀錄
 
 - 2026-08-01：建立計畫；決定以 `pi-todo-journal` 作為 package 名稱，先做 Obsidian Markdown MVP。
 - 2026-08-01：將 OKF Knowledge Bundle 納入 Phase 1。
 - 2026-08-01：完成 Phase 1 驗收，保留實際 TUI 安裝測試至 Phase 4。
+- 2026-08-01：Phase 1 推送至 GitHub，建立公開 repo 并設定 branch protection。
