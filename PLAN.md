@@ -1,6 +1,6 @@
 # pi-todo-journal 計畫
 
-> 狀態：Phase 1 驗收完成
+> 狀態：Phase 2 實作完成，待 TUI 驗收
 > 建立日期：2026-08-01
 > 目標：把 Pi session 的工作狀態、Todo 與每日 Journal 可靠地串起來，先服務 Obsidian Markdown，再逐步抽象成可分享的 Pi package。
 
@@ -58,10 +58,12 @@
 
 ### Phase 2 — 使用體驗與確認流程
 
-- [ ] 做完整的 confirm UI
-- [ ] 支援 task start/pause/note
-- [ ] 顯示本次 session 的摘要、工具錯誤與候選完成項
-- [ ] 增加更完整的恢復與錯誤提示
+- [x] 做完整的 confirm UI
+- [x] 支援 task start/pause/note
+- [x] 顯示本次 session 的摘要、工具錯誤與候選完成項
+- [x] 增加更完整的恢復與錯誤提示
+
+**Phase 2 實作結果：** checkpoint 現在保存目前任務、active/paused 狀態、session 備註、明確完成的任務與工具錯誤；`/session-close` 會先顯示 session 摘要並在 confirm mode 要求確認；新增 `/task-start`、`/task-pause`、`/task-note`；`/task-done` 在寫入前要求確認；無 UI 模式採安全提示，不會靜默寫入。
 
 ### Phase 3 — Adapter 與多使用者設定
 
@@ -100,7 +102,7 @@
 
 ## 下一階段
 
-Phase 2 將改善 confirm UI、task start/pause/note、session 摘要與 pending recovery 提示；新 session 可以透過同一個 workspace 的 checkpoint 和 current Todo 繼續工作。
+Phase 3 將抽象 `TaskStore` / `JournalStore` adapters，並處理不同 Markdown 目錄結構、設定來源、多 session lock 與衝突處理。Phase 2 的實際 Pi TUI 驗收仍需在 Phase 4 package 安裝驗證中完成。
 
 ## GitHub Repository
 
@@ -121,3 +123,4 @@ Phase 2 將改善 confirm UI、task start/pause/note、session 摘要與 pending
 - 2026-08-01：將 OKF Knowledge Bundle 納入 Phase 1。
 - 2026-08-01：完成 Phase 1 驗收，保留實際 TUI 安裝測試至 Phase 4。
 - 2026-08-01：Phase 1 推送至 GitHub，建立公開 repo 并設定 branch protection。
+- 2026-08-02：Phase 2 完成 session confirm UI、task activity commands、session summary 與 tool error recovery metadata；自動化測試與 typecheck 通過。

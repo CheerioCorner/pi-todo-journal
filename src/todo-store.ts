@@ -8,6 +8,12 @@ export async function listOpenTasks(currentPath: string): Promise<TodoTask[]> {
   return parseTodoMarkdown(markdown).filter((task) => !task.completed);
 }
 
+export async function findOpenTask(currentPath: string, title: string): Promise<TodoTask | undefined> {
+  const markdown = await readText(currentPath);
+  if (markdown === undefined) return undefined;
+  return parseTodoMarkdown(markdown).find((task) => !task.completed && task.title === title);
+}
+
 export async function completeTask(
   currentPath: string,
   donePath: string,
