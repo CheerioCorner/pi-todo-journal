@@ -1,0 +1,59 @@
+{
+  "name": "@cheeriocorner/pi-todo-journal",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Reliable Todo and daily journal synchronization for Pi sessions",
+  "author": "Cheerio",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CheerioCorner/pi-todo-journal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CheerioCorner/pi-todo-journal/issues"
+  },
+  "homepage": "https://github.com/CheerioCorner/pi-todo-journal#readme",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "todo",
+    "journal",
+    "obsidian",
+    "productivity"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "files": [
+    "extensions/",
+    "src/",
+    "docs/",
+    "AGENTS.md",
+    "PLAN.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "smoke": "tsx tests/smoke-test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=0.74.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": ">=0.74.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.1",
+    "typebox": "*",
+    "typescript": "^5.0.0"
+  }
+}
