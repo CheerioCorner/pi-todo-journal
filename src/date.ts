@@ -8,3 +8,7 @@ export function taipeiDate(now = new Date()): string {
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
+
+export function taipeiNow(): string {
+  return new Date().toLocaleString("sv-SE", { timeZone: "Asia/Taipei" }).replace(" ", "T") + "+08:00";
+}

@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { clearCheckpoint, readCheckpoint, writeCheckpoint } from "../src/checkpoint.ts";
-import { taipeiDate } from "../src/date.ts";
+import { taipeiDate, taipeiNow } from "../src/date.ts";
 import { defaultConfig, resolveConfigPaths } from "../src/config.ts";
 import { buildDryRun } from "../src/dry-run.ts";
 import { readText, withProcessLock } from "../src/file-store.ts";
@@ -55,7 +55,7 @@ export default function (pi: ExtensionAPI) {
       );
     }
 
-    const now = new Date().toISOString();
+    const now = taipeiNow();
     checkpoint = {
       sessionId: sessionId(ctx),
       sessionFile: ctx.sessionManager.getSessionFile(),
@@ -82,7 +82,7 @@ export default function (pi: ExtensionAPI) {
     const error: ToolError = {
       toolName: event.toolName,
       message,
-      occurredAt: new Date().toISOString(),
+      occurredAt: taipeiNow(),
     };
     checkpoint = {
       ...checkpoint,
@@ -97,7 +97,7 @@ export default function (pi: ExtensionAPI) {
     if (!config.enabled || !checkpoint || explicitlyClosed) return;
     checkpoint = {
       ...checkpoint,
-      updatedAt: new Date().toISOString(),
+      updatedAt: taipeiNow(),
       lastEvent: "agent_settled",
       settledCount: checkpoint.settledCount + 1,
       pending: true,
@@ -109,7 +109,7 @@ export default function (pi: ExtensionAPI) {
     if (!config.enabled || !checkpoint || explicitlyClosed) return;
     checkpoint = {
       ...checkpoint,
-      updatedAt: new Date().toISOString(),
+      updatedAt: taipeiNow(),
       lastEvent: "session_shutdown",
       pending: false,
     };
@@ -205,7 +205,7 @@ export default function (pi: ExtensionAPI) {
         checkpoint = {
           ...checkpoint,
           completedTasks: [...(checkpoint.completedTasks ?? []), title],
-          updatedAt: new Date().toISOString(),
+          updatedAt: taipeiNow(),
           pending: true,
         };
         await writeCheckpoint(config.checkpoint, checkpoint);

@@ -1,4 +1,5 @@
 import { readCheckpoint } from "./checkpoint.ts";
+import { taipeiNow } from "./date.ts";
 import { readText, withProcessLock, writeTextAtomic } from "./file-store.ts";
 import { parseTodoMarkdown } from "./todo-markdown.ts";
 import type { Checkpoint, TaskActivityStatus } from "./types.ts";
@@ -41,7 +42,7 @@ export async function addCheckpointNote(
     const updated: Checkpoint = {
       ...checkpoint,
       notes: [...(checkpoint.notes ?? []), trimmed],
-      updatedAt: new Date().toISOString(),
+      updatedAt: taipeiNow(),
       pending: true,
     };
     await writeTextAtomic(checkpointPath, `${JSON.stringify(updated, null, 2)}\n`);
