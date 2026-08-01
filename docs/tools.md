@@ -48,8 +48,8 @@ tags: [tools, commands, lifecycle, pi-extension]
 
 目前行為：
 
-- `--dry-run`：讀取目前 Todo 數量並顯示預覽，明確保證不修改檔案。
-- `confirm` mode：詢問使用者是否追加 Journal。
+- `--dry-run`：顯示 session 摘要、目前任務、工具錯誤與 Todo 數量，明確保證不修改檔案。
+- `confirm` mode：先顯示摘要，再詢問使用者是否追加 Journal；沒有 UI 時安全停止。
 - `manual` mode：只顯示預覽。
 - `auto` mode：直接追加 Journal。
 - 成功同步後清除 checkpoint，避免下一個 session 重複恢復。
@@ -59,11 +59,28 @@ tags: [tools, commands, lifecycle, pi-extension]
 
 用途：顯示目前設定的 Todo workspace 和未完成任務數量。
 
-目前不會自動完成任務；使用者可用 `/task-done` 明確指定要完成的 task。
+目前不會自動完成任務；使用者可用 `/task-done` 明確指定並確認要完成的 task。
 
-### `/task-done`（規劃中）
+### `/task-start`、`/task-pause`
 
-用途：由使用者明確指定 task title，將單一未完成任務由 current 移到 done。完成後會追加完成日期。
+用途：以精確 task title 記錄目前正在處理或暫停的 Todo。`/task-pause` 不帶參數時會暫停目前 active task。
+
+```text
+/task-start <exact task title>
+/task-pause [exact task title]
+```
+
+### `/task-note`
+
+用途：將 session 備註寫入 checkpoint，之後會出現在 `/session-close` 摘要與 Journal。
+
+```text
+/task-note <note>
+```
+
+### `/task-done`
+
+用途：由使用者明確指定 task title，在互動式確認後將單一未完成任務由 current 移到 done。完成後會追加完成日期，並記入本次 session 的明確完成項目。
 
 預計介面：
 
@@ -87,4 +104,5 @@ tags: [tools, commands, lifecycle, pi-extension]
 - Workspace 或檔案不存在時，操作應回傳可理解的狀態，不可破壞既有資料。
 - lock 無法取得時，應停止寫入，而不是冒險覆蓋其他 process 的變更。
 - Todo title 不精確匹配時，不應猜測或模糊完成其他 task。
-- 非 TUI/無 UI 模式下，不應呼叫互動式 confirm；應採安全的 dry-run 或明確錯誤策略（待 Phase 2 定義）。
+- 非 TUI/無 UI 模式下，不呼叫互動式 confirm；`/session-close` 與 `/task-done` 會採安全提示並停止寫入。
+- 工具執行錯誤會保存到 checkpoint，並在下一次摘要中顯示，避免 recovery 時遺失上下文。

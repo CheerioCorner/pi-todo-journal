@@ -52,11 +52,11 @@ description: OKF knowledge bundle for the pi-todo-journal Pi package
 
 所有日曆日期使用 `Asia/Taipei`；UTC 僅用於保存帶時間的 ISO timestamp。這可避免臺北時間跨日後，Journal、done 檔案或 Todo 日期被寫成前一天。
 
-## Phase 1 驗證
+## Phase 2 驗證
 
-- `npm test`：7 tests passed。
+- `npm test`：10 tests passed。
 - `npm run smoke`：使用隔離 temporary workspace 通過 Todo、Journal、checkpoint、dry-run 流程。
 - `npm run typecheck`：通過。
 - `npm pack --dry-run`：確認 OKF 文件與 runtime source 都會被打包。
 
-*Last updated: 2026-08-01*
+*Last updated: 2026-08-02*

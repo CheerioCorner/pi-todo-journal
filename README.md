@@ -2,7 +2,7 @@
 
 Pi extension for reliable Todo and daily journal synchronization.
 
-> Phase 1 complete: the Obsidian Markdown MVP, checkpoint recovery, explicit Todo completion, dry-run, and automated tests are implemented. The public API and configuration may change before the first stable release.
+> Phase 2 complete: the Obsidian Markdown MVP now includes confirmed session summaries, task activity commands, explicit Todo completion confirmation, checkpoint recovery metadata, and tool-error tracking. The public API and configuration may change before the first stable release.
 
 ## Planned behavior
 
@@ -13,7 +13,9 @@ Pi extension for reliable Todo and daily journal synchronization.
 - Write to configurable Markdown Todo and daily journal stores.
 - Include an OKF Knowledge Bundle and `AGENTS.md` so AI maintainers can understand the architecture safely.
 - `/session-close --dry-run` previews without changing files.
-- `/task-done <exact task title>` explicitly moves one task to the dated done file.
+- `/task-start <exact task title>` and `/task-pause [exact task title]` track task activity.
+- `/task-note <note>` records a session note in the checkpoint.
+- `/task-done <exact task title>` explicitly confirms and moves one task to the dated done file.
 
 ## Installation (future)
 

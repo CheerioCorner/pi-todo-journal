@@ -16,6 +16,9 @@ test("checkpoint can be written, recovered, and cleared", async () => {
     lastEvent: "agent_settled" as const,
     settledCount: 1,
     pending: true as const,
+    notes: ["checkpoint note"],
+    completedTasks: ["Done task"],
+    toolErrors: [],
   };
   await writeCheckpoint(path, checkpoint);
   assert.deepEqual(await readCheckpoint(path), checkpoint);

@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Phase 2 session summary and confirmation flow
+- `/task-start`, `/task-pause`, and `/task-note` commands
+- Checkpoint tracking for active task, notes, explicit completions, and tool errors
 - Initial project structure
 - Package skeleton with extension entrypoint
 - OKF Knowledge Bundle (AGENTS.md, docs, architecture)
@@ -24,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Phase 1 completed: Obsidian Markdown MVP
+- Phase 2 implementation completed; TUI installation validation remains for Phase 4
 
 ### Deprecated
 - Nothing yet

@@ -67,7 +67,6 @@ docs/
 .editorconfig
 .prettierrc
 .prettierignore
-.eslintrc.json
 
 # License
 LICENSE
