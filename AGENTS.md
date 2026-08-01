@@ -25,7 +25,7 @@
 5. 預設模式是 `confirm`。不要在未經確認的情況下修改使用者任務。
 6. 不在 shutdown handler 中執行不可控的網路操作。
 7. Git commit/push 預設關閉，不能把使用者資料上傳到外部服務。
-8. 所有 `YYYY-MM-DD` 日曆日期使用 `Asia/Taipei`；ISO timestamp 可用 UTC 保存。
+8. 所有 `YYYY-MM-DD` 日曆日期與 ISO timestamp 使用系統本地時間；不使用 UTC 日期。
 9. `raw/` 知識庫資料永遠只讀；知識文件寫入 `wiki/`。
 
 ## 驗證流程

@@ -50,7 +50,7 @@ description: OKF knowledge bundle for the pi-todo-journal Pi package
 
 ## 時區規則
 
-所有日曆日期使用 `Asia/Taipei`；UTC 僅用於保存帶時間的 ISO timestamp。這可避免臺北時間跨日後，Journal、done 檔案或 Todo 日期被寫成前一天。
+所有日曆日期與 ISO timestamp 使用系統本地時間；不使用 UTC，避免跨日後 Journal、done 檔案或 Todo 日期被寫成前一天。
 
 ## Phase 2 驗證
 

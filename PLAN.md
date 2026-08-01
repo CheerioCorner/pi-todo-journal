@@ -12,7 +12,7 @@
 4. 預設採 `confirm`，正式寫入前讓使用者確認。
 5. 所有同步操作必須可重跑而不重複寫入（idempotent）。
 6. 優先支援本地 Markdown；Git、Notion 和其他後端延後處理。
-7. 所有日曆日期以 `Asia/Taipei` 計算，不直接使用 UTC 日期。
+7. 所有日曆日期與 ISO timestamp 使用系統本地時間；不使用 UTC。
 
 ## 階段規劃
 
@@ -34,7 +34,7 @@
 - [x] 建立 OKF Knowledge Bundle：`AGENTS.md`、`docs/index.md`、architecture、tools、dependencies、log 與 references
 - [x] 將 OKF 維運文件納入 npm package files
 - [x] 建立可設定的 workspace / Todo / Journal 路徑
-- [x] 日期統一使用 `Asia/Taipei`，避免 UTC 跨日造成紀錄日期錯誤
+- [x] 日期使用系統本地時間，避免 UTC 跨日造成紀錄日期錯誤
 - [x] 實作 Markdown Todo parser/writer 基礎函式
 - [x] 實作每日 Journal append writer
 - [x] 實作 session checkpoint 基礎流程
@@ -98,7 +98,7 @@
 - 2026-08-01：完成 Obsidian Markdown MVP、OKF bundle、checkpoint recovery、explicit Todo completion、dry-run、atomic write、process lock。
 - 2026-08-01：`npm test` 8 tests passed；`npm run smoke` passed；`npm run typecheck` passed；`npm pack --dry-run` 確認文件與程式碼會進入 tarball。
 - 2026-08-01：實際 Pi TUI 啟動測試延後到 Phase 4 package 安裝驗證，避免污染現有 workspace。
-- 2026-08-01：修正日期策略，所有日曆日期改由 `Asia/Taipei` 計算。
+- 2026-08-01：修正日期策略，所有日曆日期改由系統本地時間計算（不使用 UTC）。
 
 ## 下一階段
 

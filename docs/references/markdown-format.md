@@ -11,7 +11,7 @@ tags: [reference, markdown, obsidian]
 
 # Markdown storage format
 
-> `YYYY-MM-DD` 日曆日期以 `Asia/Taipei` 計算；不可直接取 UTC 日期。
+> `YYYY-MM-DD` 日曆日期以系統本地時間計算；不使用 UTC 日期。
 
 ## Todo
 
