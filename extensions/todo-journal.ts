@@ -7,7 +7,9 @@ import { buildDryRun } from "../src/dry-run.ts";
 import { readText, withProcessLock } from "../src/file-store.ts";
 import { appendJournalEntry, journalEntryFromCheckpoint } from "../src/journal-store.ts";
 import { completeTask, listOpenTasks } from "../src/todo-store.ts";
-import type { Checkpoint, TodoJournalConfig } from "../src/types.ts";
+import { addCheckpointNote, updateTaskActivity } from "../src/task-activity.ts";
+import { formatSessionSummary, summarizeSession } from "../src/session-summary.ts";
+import type { Checkpoint, TodoJournalConfig, ToolError } from "../src/types.ts";
 
 function today(): string {
   return taipeiDate();
@@ -45,7 +47,12 @@ export default function (pi: ExtensionAPI) {
 
     const existing = await readCheckpoint(config.checkpoint);
     if (existing?.pending) {
-      ctx.ui.notify("pi-todo-journal: 發現上一個 session 尚未同步的 checkpoint。", "warning");
+      const recoveryTasks = await listOpenTasks(config.todo.current);
+      const recoverySummary = formatSessionSummary(summarizeSession(existing, recoveryTasks));
+      ctx.ui.notify(
+        `pi-todo-journal: 發現上一個 session 尚未同步的 checkpoint。\n${recoverySummary}`,
+        "warning",
+      );
     }
 
     const now = new Date().toISOString();
@@ -57,6 +64,30 @@ export default function (pi: ExtensionAPI) {
       updatedAt: now,
       lastEvent: "session_start",
       settledCount: 0,
+      pending: true,
+      notes: [],
+      completedTasks: [],
+      toolErrors: [],
+    };
+    await writeCheckpoint(config.checkpoint, checkpoint);
+  });
+
+  pi.on("tool_execution_end", async (event) => {
+    if (!config.enabled || !checkpoint || !event.isError || explicitlyClosed) return;
+    const content = Array.isArray(event.result?.content) ? event.result.content : [];
+    const message = content
+      .map((item: { type?: string; text?: string }) => item.type === "text" ? item.text : undefined)
+      .filter((item: string | undefined): item is string => Boolean(item))
+      .join(" ") || "工具執行失敗。";
+    const error: ToolError = {
+      toolName: event.toolName,
+      message,
+      occurredAt: new Date().toISOString(),
+    };
+    checkpoint = {
+      ...checkpoint,
+      updatedAt: error.occurredAt,
+      toolErrors: [...(checkpoint.toolErrors ?? []), error],
       pending: true,
     };
     await writeCheckpoint(config.checkpoint, checkpoint);
@@ -99,16 +130,15 @@ export default function (pi: ExtensionAPI) {
       }
 
       const dryRun = args.trim() === "--dry-run";
+      const tasks = await listOpenTasks(config.todo.current);
+      const summary = formatSessionSummary(summarizeSession(checkpoint, tasks));
       if (dryRun) {
         const preview = await buildDryRun(
           config.todo.current,
           config.todo.done,
           join(config.journal.daily, `${today()}.md`),
         );
-        ctx.ui.notify(
-          `dry-run：不會修改檔案；目前有 ${preview.openTaskCount} 個未完成 Todo。`,
-          "info",
-        );
+        ctx.ui.notify(`dry-run：不會修改檔案。\n${summary}\nTodo 數量：${preview.openTaskCount}`, "info");
         return;
       }
       if (config.mode === "manual") {
@@ -116,11 +146,18 @@ export default function (pi: ExtensionAPI) {
         return;
       }
       if (config.mode === "confirm") {
+        if (!ctx.hasUI) {
+          ctx.ui.notify("目前模式沒有互動式 UI；請使用 /session-close --dry-run 或在 TUI 中確認。", "warning");
+          return;
+        }
         const confirmed = await ctx.ui.confirm(
           "同步 session journal？",
-          "這會追加目前 session 的摘要，不會自動完成 Todo。",
+          `${summary}\n\n這會追加摘要，不會自動完成 Todo。`,
         );
-        if (!confirmed) return;
+        if (!confirmed) {
+          ctx.ui.notify("已取消 session journal 同步。", "info");
+          return;
+        }
       }
 
       await withProcessLock(config.checkpoint, async () => {
@@ -149,16 +186,71 @@ export default function (pi: ExtensionAPI) {
         ctx.ui.notify("請提供完整 Todo task title：/task-done <exact task title>", "warning");
         return;
       }
+      if (!ctx.hasUI) {
+        ctx.ui.notify("/task-done 需要互動式確認；請在 TUI 中執行。", "warning");
+        return;
+      }
+      const confirmed = await ctx.ui.confirm("完成這個 Todo？", title);
+      if (!confirmed) {
+        ctx.ui.notify("已取消 Todo 完成。", "info");
+        return;
+      }
       const completed = await completeTask(
         config.todo.current,
         join(config.todo.done, `${today()}.md`),
         title,
         today(),
       );
+      if (completed && checkpoint) {
+        checkpoint = {
+          ...checkpoint,
+          completedTasks: [...(checkpoint.completedTasks ?? []), title],
+          updatedAt: new Date().toISOString(),
+          pending: true,
+        };
+        await writeCheckpoint(config.checkpoint, checkpoint);
+      }
       ctx.ui.notify(
         completed ? `已完成 Todo：${title}` : `找不到未完成且完全匹配的 Todo：${title}`,
         completed ? "info" : "warning",
       );
+    },
+  });
+
+  pi.registerCommand("task-start", {
+    description: "Start tracking one exact Todo task for this session",
+    handler: async (args, ctx) => {
+      const title = args.trim();
+      if (!title) {
+        ctx.ui.notify("請提供完整 Todo task title：/task-start <exact task title>", "warning");
+        return;
+      }
+      const result = await updateTaskActivity(config.checkpoint, config.todo.current, title, "active");
+      if (result.ok) checkpoint = result.checkpoint;
+      ctx.ui.notify(result.ok ? `已開始任務：${title}` : result.reason, result.ok ? "info" : "warning");
+    },
+  });
+
+  pi.registerCommand("task-pause", {
+    description: "Pause tracking one exact Todo task for this session",
+    handler: async (args, ctx) => {
+      const title = args.trim() || checkpoint?.activeTask;
+      if (!title) {
+        ctx.ui.notify("請提供完整 Todo task title：/task-pause <exact task title>", "warning");
+        return;
+      }
+      const result = await updateTaskActivity(config.checkpoint, config.todo.current, title, "paused");
+      if (result.ok) checkpoint = result.checkpoint;
+      ctx.ui.notify(result.ok ? `已暫停任務：${title}` : result.reason, result.ok ? "info" : "warning");
+    },
+  });
+
+  pi.registerCommand("task-note", {
+    description: "Add a note to the current session checkpoint",
+    handler: async (args, ctx) => {
+      const result = await addCheckpointNote(config.checkpoint, args);
+      if (result.ok) checkpoint = result.checkpoint;
+      ctx.ui.notify(result.ok ? "已加入 session 備註。" : result.reason, result.ok ? "info" : "warning");
     },
   });
 }

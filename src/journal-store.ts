@@ -43,12 +43,21 @@ export function journalEntryFromCheckpoint(
   date: string,
   status: JournalEntry["status"],
 ): JournalEntry {
+  const notes = [
+    `checkpoint 次數：${checkpoint.settledCount}`,
+    `最後事件：${checkpoint.lastEvent}`,
+    ...(checkpoint.notes ?? []),
+    ...(checkpoint.activeTask
+      ? [`目前任務：${checkpoint.activeTask}（${checkpoint.taskStatus ?? "active"}）`]
+      : []),
+    ...(checkpoint.toolErrors ?? []).map((error) => `工具錯誤（${error.toolName}）：${error.message}`),
+  ];
   return {
     sessionId: checkpoint.sessionId,
     date,
     title: `Pi session ${checkpoint.sessionId}`,
-    completed: [],
-    notes: [`checkpoint 次數：${checkpoint.settledCount}`, `最後事件：${checkpoint.lastEvent}`],
+    completed: checkpoint.completedTasks ?? [],
+    notes,
     status,
   };
 }

@@ -1,7 +1,0 @@
-# This file is used by different build tools to determine which browsers to support.
-# For more information, visit https://github.com/browserslist/browserslist
-
-> 0.5%
-last 2 versions
-not dead
-not ie 11

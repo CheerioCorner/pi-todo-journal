@@ -19,7 +19,23 @@ export async function readCheckpoint(path: string): Promise<Checkpoint | undefin
     ) {
       return undefined;
     }
-    return parsed as Checkpoint;
+    return {
+      ...(parsed as Checkpoint),
+      notes: Array.isArray(parsed.notes) ? parsed.notes.filter((item): item is string => typeof item === "string") : [],
+      completedTasks: Array.isArray(parsed.completedTasks)
+        ? parsed.completedTasks.filter((item): item is string => typeof item === "string")
+        : [],
+      toolErrors: Array.isArray(parsed.toolErrors)
+        ? parsed.toolErrors.filter(
+            (item): item is NonNullable<Checkpoint["toolErrors"]>[number] =>
+              typeof item === "object" &&
+              item !== null &&
+              typeof item.toolName === "string" &&
+              typeof item.message === "string" &&
+              typeof item.occurredAt === "string",
+          )
+        : [],
+    };
   } catch {
     return undefined;
   }

@@ -55,7 +55,7 @@ session_shutdown
 
 ### Checkpoint
 
-Checkpoint 儲存在設定的 workspace 下，預設為 `.pi-todo-journal/checkpoint.json`。它記錄 session ID、session file、cwd、時間、最後事件和 settled 次數。下次 `session_start` 若看見 `pending: true`，會提示使用者有未同步狀態。
+Checkpoint 儲存在設定的 workspace 下，預設為 `.pi-todo-journal/checkpoint.json`。它記錄 session ID、session file、cwd、時間、最後事件和 settled 次數，也保存目前 task、active/paused 狀態、session 備註、明確完成項目與工具錯誤。下次 `session_start` 若看見 `pending: true`，會提示使用者有未同步狀態；摘要可協助恢復工作上下文。
 
 ### Idempotency
 
@@ -67,7 +67,7 @@ Journal entry 使用 `<!-- pi-todo-journal:<sessionId> -->` marker。重複收�
 
 ### Todo 完成邊界
 
-Todo store 只接受精確 task title，且只處理尚未完成的 task。完成時從 current Markdown 移除，並追加至 done Markdown。第一階段不透過 LLM 判斷完成，也不會自動掃描所有工作結果來移動任務。
+Todo store 只接受精確 task title，且只處理尚未完成的 task。完成時從 current Markdown 移除，並追加至 done Markdown；`/task-done` 會在寫入前要求使用者確認。第一階段和第二階段都不透過 LLM 判斷完成，也不會自動掃描所有工作結果來移動任務。
 
 ## 設定與路徑
 
@@ -78,7 +78,8 @@ Todo store 只接受精確 task title，且只處理尚未完成的 task。完�
 ## 已知限制
 
 - 目前 extension 使用環境變數 `PI_TODO_JOURNAL_WORKSPACE` 或 `$HOME/Obsidian`，完整設定檔尚未完成。
-- `/todo-sync` 目前只顯示 workspace 與未完成任務數量；任務必須透過 `/task-done` 明確完成。
+- `/todo-sync` 目前只顯示 workspace 與未完成任務數量；任務必須透過 `/task-done` 明確確認後完成。
+- Session 摘要目前由 checkpoint metadata 組成，不會自動生成自然語言總結，也不會呼叫外部模型。
 - 非正常終止如斷電或 `kill -9` 可能無法執行 shutdown；checkpoint 只保證下次啟動能提示 pending 狀態。
 - shutdown 不應呼叫網路服務；Notion adapter 留待後續 phase。
 

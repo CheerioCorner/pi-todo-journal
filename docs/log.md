@@ -11,6 +11,16 @@ tags: [log, history, changes]
 
 # 變更歷史
 
+## 2026-08-02
+
+### Phase 2
+
+- **Added**：checkpoint session metadata，包含 active/paused task、備註、明確完成項目與工具錯誤。
+- **Added**：`/task-start`、`/task-pause`、`/task-note` commands。
+- **Changed**：`/session-close` 顯示摘要並在 confirm mode 要求確認；`/task-done` 寫入前要求確認。
+- **Safety**：無 UI 模式不會靜默寫入；工具錯誤保留至 recovery 摘要。
+- **Tests**：新增 session summary 與 task activity 測試，總計 10 tests 通過。
+
 ## 2026-08-01
 
 ### Date and Time

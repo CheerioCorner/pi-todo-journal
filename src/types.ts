@@ -1,4 +1,11 @@
 export type SyncMode = "manual" | "confirm" | "auto";
+export type TaskActivityStatus = "active" | "paused";
+
+export interface ToolError {
+  toolName: string;
+  message: string;
+  occurredAt: string;
+}
 
 export interface TodoJournalConfig {
   enabled: boolean;
@@ -35,6 +42,11 @@ export interface Checkpoint {
   lastEvent: "session_start" | "agent_settled" | "session_shutdown";
   settledCount: number;
   pending: boolean;
+  activeTask?: string;
+  taskStatus?: TaskActivityStatus;
+  notes?: string[];
+  completedTasks?: string[];
+  toolErrors?: ToolError[];
 }
 
 export interface JournalEntry {
